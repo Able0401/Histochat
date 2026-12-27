@@ -10,7 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "firebase": "^10.14.1",
+    "firebase": "^12.19.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
@@ -27,23 +27,6 @@
     "wrangler": "^4.157.0"
   },
   "overrides": {
-    "@grpc/grpc-js": "1.13.6",
-    "protobufjs": "^7.6.3",
-    "websocket-driver": "^0.7.5",
-    "@firebase/auth": {
-      "undici": "6.29.1"
-    },
-    "@firebase/auth-compat": {
-      "undici": "6.29.1"
-    },
-    "@firebase/firestore": {
-      "undici": "6.29.1"
-    },
-    "@firebase/functions": {
-      "undici": "6.29.1"
-    },
-    "@firebase/storage": {
-      "undici": "6.29.1"
-    }
+    "@grpc/grpc-js": "1.13.6"
   }
 }
