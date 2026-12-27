@@ -64,6 +64,7 @@ export const CallGPTAdvanced = async ({
 
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
+      signal: AbortSignal.timeout(30000),
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
@@ -74,6 +75,7 @@ export const CallGPTAdvanced = async ({
         temperature: 0.9,
       }),
     });
+    if (!response.ok) throw new Error("Chat service unavailable");
     const responseData = await response.json();
 
     const message = responseData.choices[0].message.content;
@@ -91,6 +93,7 @@ export const CallGPTAdvanced = async ({
 
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
+      signal: AbortSignal.timeout(30000),
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
@@ -101,6 +104,7 @@ export const CallGPTAdvanced = async ({
         temperature: 0.9,
       }),
     });
+    if (!response.ok) throw new Error("Chat service unavailable");
     const responseData = await response.json();
 
     const message = responseData.choices[0].message.content;

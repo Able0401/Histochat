@@ -12,7 +12,10 @@ const AUTHORS = [
   { name: "Tak Yeon Lee", url: "https://orcid.org/0000-0002-9235-9947" },
 ];
 
-const EXAMPLES = ["Napoleon", "Cleopatra", "Leonardo da Vinci", "King Sejong"];
+const EXAMPLES = {
+  en: ["Napoleon", "Cleopatra", "Leonardo da Vinci", "King Sejong"],
+  ko: ["나폴레옹", "클레오파트라", "레오나르도 다 빈치", "세종대왕"],
+};
 
 const texts = {
   en: {
@@ -21,18 +24,32 @@ const texts = {
     equal: "Equal contribution",
     paper: "Paper",
     demo: "Try the demo",
-    demoLead: "Pick a historical figure and talk to two versions of it at once. The left one answers your questions. The right one leads the conversation.",
+    intro: "Teachers choose a historical figure. Middle school students chat with an AI that takes on the role of that person.",
+    sampleName: "Alexander the Great",
+    sampleQuestion: "Are you also trying something new? Or are you in a situation where you have to adapt to a new environment?",
+    sampleReply: "I am moving to a new place and taking on a challenge",
+    sampleFollowup: "A challenge in a new place... I’ve had many similar experiences...",
+    figureError: "Enter the name of a historical figure or choose one below.",
+    nicknameError: "Choose a nickname that differs from the historical figure’s name.",
+    examples: "Examples",
+    student: "Student",
+    baselineShort: "The figure answers your questions.",
+    experimentalShort: "The figure asks you to choose one of three challenges.",
+    send: "Send",
+    message: "Write a message",
+    typing: "Typing",
+    language: "Switch to Korean",
+    fullImage: "View full image",
+    imageAlt: "Two conversations with Alexander the Great about the challenges he faced.",
     figureLabel: "Historical figure",
-    nameLabel: "Your name",
-    namePlaceholder: "What should they call you?",
+    nameLabel: "Nickname (optional)",
     startChat: "Start conversation",
-    nameAlert: "Please enter your name",
     abstractHeading: "Abstract",
     abstract: [
       "History classes often struggle to build historical empathy: the curriculum is fixed and there is little room for personal engagement. We examine whether conversations with LLM-based historical personas can help. We built two versions of HistoChat that differ only in how they are prompted. Baseline HistoChat answers questions as they come. Experimental HistoChat takes the lead, offering choices and tying the figure's story to the student's own life.",
       "In a user study with middle school students, talking with these personas in real time led to deeper questions, more curiosity, and stronger emotional engagement. The work argues for treating AI in education as an epistemic partner rather than a task assistant, and offers design lessons for dialogue systems that support personalized, co-constructed learning.",
     ],
-    conditionsHeading: "Two personas, one figure",
+    conditionsHeading: "One figure, two conversations",
     baselineTitle: "Baseline",
     baselineDesc: "Waits for the student. Answers each question directly, like a knowledgeable Q&A partner.",
     experimentalTitle: "Experimental",
@@ -48,21 +65,35 @@ const texts = {
     equal: "공동 1저자",
     paper: "논문",
     demo: "데모 체험",
-    demoLead: "역사 인물을 고르면 두 버전과 동시에 대화할 수 있습니다. 왼쪽은 질문에 답하고, 오른쪽은 먼저 대화를 이끕니다.",
+    intro: "교사가 역사 인물을 고르면 중학생들은 그 인물을 연기하는 AI와 대화합니다.",
+    sampleName: "알렉산드로스 대왕",
+    sampleQuestion: "너도 새로운 일에 도전하고 있니? 아니면 새로운 환경에 적응해야 하는 상황이니?",
+    sampleReply: "저는 이사를 하면서 새로운 일에 도전하고 있어요.",
+    sampleFollowup: "새로운 곳에서 도전하는구나. 나도 비슷한 경험이 많았단다.",
+    figureError: "역사 인물의 이름을 입력하거나 아래 예시에서 골라 주세요.",
+    nicknameError: "역사 인물의 이름과 겹치지 않는 별칭을 입력해 주세요.",
+    examples: "예시",
+    student: "학생",
+    baselineShort: "학생이 질문하면 인물이 답합니다.",
+    experimentalShort: "학생은 이 인물이 겪은 세 가지 어려움 중 하나를 고릅니다.",
+    send: "보내기",
+    message: "메시지 입력",
+    typing: "답변 작성 중",
+    language: "영어로 보기",
+    fullImage: "이미지 크게 보기",
+    imageAlt: "알렉산드로스 대왕이 겪은 어려움을 두고 학생과 나눈 두 대화",
     figureLabel: "역사 인물",
-    nameLabel: "이름",
-    namePlaceholder: "인물이 부를 이름",
+    nameLabel: "별칭 (선택)",
     startChat: "대화 시작",
-    nameAlert: "이름을 입력해주세요",
     abstractHeading: "초록",
     abstract: [
       "역사 수업은 정해진 교육과정 때문에 학생 개개인의 관심을 살리기 어렵고, 역사적 공감을 기르기도 쉽지 않습니다. 이 연구는 LLM 기반 역사 인물과의 대화가 여기에 도움이 되는지 살펴봅니다. 프롬프트만 다른 두 버전을 만들었습니다. 기본 버전은 학생이 묻는 대로 답하고, 실험 버전은 먼저 선택지를 제시하며 인물의 이야기를 학생의 삶과 연결합니다.",
       "중학생 대상 사용자 연구에서 역사 인물과 실시간으로 대화한 학생들은 더 깊이 질문하고, 더 궁금해하고, 감정적으로 더 몰입했습니다. 이 연구는 교육용 AI를 과업 보조 도구가 아닌 함께 생각하는 파트너로 보자고 제안하고, 개인화된 대화형 학습 시스템 설계에 필요한 점을 정리합니다.",
     ],
-    conditionsHeading: "같은 인물, 두 가지 페르소나",
-    baselineTitle: "Baseline",
+    conditionsHeading: "같은 인물, 두 가지 대화",
+    baselineTitle: "기본",
     baselineDesc: "학생이 질문하기를 기다렸다가 바로 답합니다.",
-    experimentalTitle: "Experimental",
+    experimentalTitle: "실험",
     experimentalDesc: "인물이 겪은 시련 세 가지를 먼저 제시해 고르게 하고, 학생의 상황과 연결해 이야기를 조금씩 풀어갑니다.",
     caption: "알렉산드로스 대왕과의 대화 예시. (0)–(4)는 두 버전의 프롬프트 전략 차이를 표시합니다.",
     back: "뒤로",
@@ -76,30 +107,49 @@ const objectiveFor = (name, language) =>
     ? `Let's understand the adversities ${name} faced, why they made certain choices in those difficult times, what they were thinking, what the results were, and how they overcame them.`
     : `${name}이(가) 직면한 어려움과 그 시기에 왜 그런 선택을 했는지, 무엇을 생각했는지, 결과는 어땠는지, 어떻게 극복했는지 이해해봅시다.`;
 
-function ChatPanel({ tag, title, desc, persona, userName, chatlog, loading, error, onSubmit, variant }) {
+function ExampleConversation({ t }) {
+  return (
+    <figure className="excerpt" aria-label={t.sampleName}>
+      {[t.sampleQuestion, t.sampleReply, t.sampleFollowup].map((line, index) => {
+        const student = index === 1;
+        return (
+          <div key={index} className={student ? "sample student" : "sample"}>
+            <span className="portrait" aria-hidden="true" />
+            <div>
+              <span className="speaker">{student ? t.student : t.sampleName}</span>
+              <p>{line}</p>
+            </div>
+          </div>
+        );
+      })}
+    </figure>
+  );
+}
+
+function ChatPanel({ tag, title, desc, persona, userName, chatlog, loading, error, onSubmit, variant, t }) {
   const listRef = useRef(null);
   useEffect(() => {
     const el = listRef.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    if (el) el.scrollTop = Math.min(el.scrollHeight - el.clientHeight, el.lastElementChild?.offsetTop ?? 0);
   }, [chatlog, loading, error]);
 
   return (
-    <section className={`chat-panel ${variant}`}>
+    <section className={`chat-panel ${variant}`} aria-labelledby={`title-${tag}`}>
       <header className="chat-panel-header">
         <span className="chat-tag">{tag}</span>
         <div>
-          <h2 className="chat-panel-title">{title}</h2>
+          <h2 className="chat-panel-title" id={`title-${tag}`}>{title}</h2>
           <p className="chat-panel-desc">{desc}</p>
         </div>
       </header>
 
-      <div className="chat-messages" ref={listRef}>
+      <div className="chat-messages" ref={listRef} role="log" aria-labelledby={`title-${tag}`} tabIndex={0}>
         {chatlog.map((chat, index) => {
           if (chat.message === "") return null;
           const isUser = chat.user === userName;
           return (
             <div key={index} className={`message ${isUser ? "user" : "ai"}`}>
-              {!isUser && <div className="avatar" aria-hidden="true">{persona.trim().charAt(0).toUpperCase()}</div>}
+              {!isUser && <div className="avatar" aria-hidden="true">{Array.from(persona.trim())[0]?.toUpperCase()}</div>}
               <div className="message-body">
                 <div className="message-sender">{chat.user}</div>
                 <div className="message-bubble">{chat.message}</div>
@@ -109,17 +159,17 @@ function ChatPanel({ tag, title, desc, persona, userName, chatlog, loading, erro
         })}
         {loading && (
           <div className="message ai">
-            <div className="avatar" aria-hidden="true">{persona.trim().charAt(0).toUpperCase()}</div>
+            <div className="avatar" aria-hidden="true">{Array.from(persona.trim())[0]?.toUpperCase()}</div>
             <div className="message-body">
-              <div className="message-bubble typing" aria-label="Typing"><span /><span /><span /></div>
+              <div className="message-bubble typing" role="status" aria-label={t.typing}><span /><span /><span /></div>
             </div>
           </div>
         )}
-        {error && <p className="chat-error">{error}</p>}
+        {error && <p className="chat-error" role="alert">{error}</p>}
       </div>
 
       <div className="chat-input-area">
-        <Userinput loading={loading} onSubmit={onSubmit} />
+        <Userinput loading={loading} onSubmit={onSubmit} tag={tag} t={t} />
       </div>
     </section>
   );
@@ -129,9 +179,16 @@ function App() {
   const [language, setLanguage] = useState('en');
   const t = texts[language];
 
-  const [user_name, setUserName] = useState("");
+  const [nickname, setNickname] = useState("");
+  const user_name = nickname.trim() || t.student;
+  const [showErrors, setShowErrors] = useState(false);
+  const figureRef = useRef(null);
+  const nicknameRef = useRef(null);
+  useEffect(() => { document.documentElement.lang = language; }, [language]);
   const [user_name_flag, setUserNameFlag] = useState(false);
-  const [persona, setPersona] = useState("Napoleon");
+  const [persona, setPersona] = useState(EXAMPLES.en[0]);
+  const missingFigure = !persona.trim();
+  const sameName = persona.trim() === user_name;
 
   const [baselineChatlog, setBaselineChatlog] = useState([]);
   const [baselineLoading, setBaselineLoading] = useState(false);
@@ -144,8 +201,11 @@ function App() {
 
   const toggleLanguage = () => {
     const next = language === 'en' ? 'ko' : 'en';
+    const index = EXAMPLES[language].indexOf(persona);
+    const figure = EXAMPLES[next][index] ?? persona;
     setLanguage(next);
-    setAdvancedLearningObjective(objectiveFor(persona, next));
+    setPersona(figure);
+    setAdvancedLearningObjective(objectiveFor(figure, next));
   };
 
   const handleBaselineAPICall = async (userInput) => {
@@ -198,11 +258,15 @@ function App() {
 
   const handleStart = (e) => {
     e.preventDefault();
-    if (user_name.trim() === "" || persona.trim() === "") {
-      alert(t.nameAlert);
+    if (missingFigure || sameName) {
+      setShowErrors(true);
+      const invalidField = missingFigure ? figureRef : nicknameRef;
+      invalidField.current?.focus();
       return;
     }
+    setShowErrors(false);
     setUserNameFlag(true);
+    window.scrollTo({ top: 0, behavior: "instant" });
     handleBaselineAPICall("Hello");
     handleAdvancedAPICall("Hello");
   };
@@ -221,17 +285,18 @@ function App() {
         {user_name_flag ? (
           <button onClick={handleBackToHome} className="text-button">← {t.back}</button>
         ) : (
-          <span className="wordmark">HistoChat</span>
+          <span className="wordmark">CSCW 2025</span>
         )}
         {user_name_flag && (
           <span className="topbar-center">{t.chattingWith} <strong>{persona}</strong></span>
         )}
         <div className="topbar-right">
           <a href={PAPER_URL} target="_blank" rel="noopener noreferrer" className="text-button">{t.paper}</a>
-          <button onClick={toggleLanguage} className="lang-toggle" disabled={user_name_flag}>
-            <span className={language === 'en' ? 'on' : ''}>EN</span>
-            <span className={language === 'ko' ? 'on' : ''}>한</span>
-          </button>
+          {!user_name_flag && (
+            <button type="button" onClick={toggleLanguage} className="lang-toggle" title={t.language}>
+              {language === 'en' ? <span lang="ko">한국어</span> : <span lang="en">English</span>}
+            </button>
+          )}
         </div>
       </div>
     </nav>
@@ -244,14 +309,14 @@ function App() {
         <main className="chat-layout">
           <ChatPanel
             tag="A" variant="baseline"
-            title={t.baselineTitle} desc={t.baselineDesc}
+            title={t.baselineTitle} desc={t.baselineShort} t={t}
             persona={persona} userName={user_name}
             chatlog={baselineChatlog} loading={baselineLoading} error={baselineError}
             onSubmit={handleBaselineAPICall}
           />
           <ChatPanel
             tag="B" variant="experimental"
-            title={t.experimentalTitle} desc={t.experimentalDesc}
+            title={t.experimentalTitle} desc={t.experimentalShort} t={t}
             persona={persona} userName={user_name}
             chatlog={advancedChatlog} loading={advancedLoading} error={advancedError}
             onSubmit={handleAdvancedAPICall}
@@ -266,85 +331,92 @@ function App() {
       {topbar}
       <main className="page">
         <header className="hero">
-          <p className="venue">{t.venue}</p>
-          <h1 className="title">{t.title}</h1>
-          <p className="authors">
-            {AUTHORS.map((a, i) => (
-              <span key={a.name}>
-                <a href={a.url} target="_blank" rel="noopener noreferrer">{a.name}</a>
-                {a.equal && <sup>*</sup>}
-                {i < AUTHORS.length - 1 && ", "}
-              </span>
-            ))}
-          </p>
-          <p className="equal-note"><sup>*</sup> {t.equal}</p>
-          <div className="links">
-            <a href={PAPER_URL} target="_blank" rel="noopener noreferrer" className="link-button">{t.paper} ↗</a>
-            <a href="#demo" className="link-button primary">{t.demo}</a>
+          <div className="hero-copy">
+            <h1 className="title">HistoChat</h1>
+            <p className="intro">{t.intro}</p>
+            <div className="links">
+              <a href="#demo" className="link-button primary">{t.demo} <span aria-hidden="true">↓</span></a>
+              <a href={PAPER_URL} target="_blank" rel="noopener noreferrer" className="paper-link">{t.paper} ↗</a>
+            </div>
+            <p className="authors">
+              {AUTHORS.map((a, i) => (
+                <span key={a.name}>
+                  <a href={a.url} target="_blank" rel="noopener noreferrer">{a.name}</a>
+                  {a.equal && <sup>*</sup>}
+                  {i < AUTHORS.length - 1 && ", "}
+                </span>
+              ))}
+            </p>
+            <p className="equal-note"><sup>*</sup> {t.equal}</p>
           </div>
+          <ExampleConversation t={t} />
         </header>
 
-        <figure className="teaser">
-          <img src="/teaser.jpg" alt="Side-by-side conversations with Baseline and Experimental HistoChat" />
-          <figcaption>{t.caption}</figcaption>
-        </figure>
-
-        <section className="section" id="demo">
-          <h2 className="section-heading">{t.demo}</h2>
-          <p className="section-lead">{t.demoLead}</p>
-          <form className="demo-form" onSubmit={handleStart}>
-            <label className="field">
-              <span className="field-label">{t.figureLabel}</span>
-              <input
-                type="text" value={persona}
-                onChange={(e) => handlePersonaInput(e.target.value)}
-                className="text-input"
-              />
-            </label>
-            <div className="chips">
-              {EXAMPLES.map((name) => (
-                <button type="button" key={name}
-                  className={`chip ${persona === name ? 'on' : ''}`}
-                  onClick={() => handlePersonaInput(name)}>
-                  {name}
-                </button>
-              ))}
-            </div>
-            <label className="field">
-              <span className="field-label">{t.nameLabel}</span>
-              <input
-                type="text" value={user_name}
-                onChange={(e) => setUserName(e.target.value)}
-                placeholder={t.namePlaceholder}
-                className="text-input"
-              />
-            </label>
-            <button type="submit" className="start-button">{t.startChat}</button>
-          </form>
-        </section>
-
-        <section className="section">
-          <h2 className="section-heading">{t.conditionsHeading}</h2>
-          <div className="conditions">
-            <div className="condition baseline">
-              <span className="chat-tag">A</span>
-              <div>
-                <h3>{t.baselineTitle}</h3>
+        <section className="section demo" id="demo" aria-labelledby="demo-heading">
+          <div>
+            <h2 className="section-heading" id="demo-heading">{t.conditionsHeading}</h2>
+            <div className="conditions">
+              <div className="condition baseline">
+                <h3><span className="chat-tag">A</span>{t.baselineTitle}</h3>
                 <p>{t.baselineDesc}</p>
               </div>
-            </div>
-            <div className="condition experimental">
-              <span className="chat-tag">B</span>
-              <div>
-                <h3>{t.experimentalTitle}</h3>
+              <div className="condition experimental">
+                <h3><span className="chat-tag">B</span>{t.experimentalTitle}</h3>
                 <p>{t.experimentalDesc}</p>
               </div>
             </div>
           </div>
+          <form className="demo-form" onSubmit={handleStart} noValidate>
+            <div>
+              <label className="field" htmlFor="figure">{t.figureLabel}</label>
+              <input
+                id="figure" maxLength={80} ref={figureRef} type="text" value={persona} required
+                onChange={(e) => handlePersonaInput(e.target.value)}
+                aria-invalid={showErrors && missingFigure}
+                aria-describedby={showErrors && missingFigure ? "figure-error" : undefined}
+                className="text-input"
+              />
+              {showErrors && missingFigure && <p role="alert" id="figure-error">{t.figureError}</p>}
+              <div className="examples" role="group" aria-label={t.examples}>
+                {EXAMPLES[language].map((name) => (
+                  <button type="button" key={name} className="example"
+                    aria-pressed={persona === name} onClick={() => handlePersonaInput(name)}>
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <label className="field" htmlFor="nickname">{t.nameLabel}</label>
+              <input
+                id="nickname" maxLength={80} ref={nicknameRef} type="text" value={nickname} autoComplete="off"
+                onChange={(e) => setNickname(e.target.value)}
+                aria-invalid={showErrors && sameName}
+                aria-describedby={showErrors && sameName ? "nickname-error" : undefined}
+                placeholder={t.student} className="text-input"
+              />
+              {showErrors && sameName && <p role="alert" id="nickname-error">{t.nicknameError}</p>}
+            </div>
+            <button type="submit" className="start-button">{t.startChat} <span aria-hidden="true">→</span></button>
+          </form>
         </section>
 
-        <section className="section">
-          <h2 className="section-heading">{t.abstractHeading}</h2>
+        <figure className="teaser section">
+          <a href="/teaser.jpg" target="_blank" rel="noopener noreferrer">
+            <img src="/teaser.jpg" width="2400" height="1333" alt={t.imageAlt} loading="lazy" />
+          </a>
+          <figcaption>
+            <span>{t.caption}</span>
+            <a href="/teaser.jpg" target="_blank" rel="noopener noreferrer">{t.fullImage} ↗</a>
+          </figcaption>
+        </figure>
+
+        <section className="section research">
+          <p className="venue">{t.venue}</p>
+          <h2 className="section-heading">
+            <a href={PAPER_URL} target="_blank" rel="noopener noreferrer">{t.title} ↗</a>
+          </h2>
+          <h3>{t.abstractHeading}</h3>
           {t.abstract.map((p, i) => <p key={i} className="prose">{p}</p>)}
         </section>
       </main>

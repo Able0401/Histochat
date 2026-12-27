@@ -2,10 +2,26 @@
 // Only the parts of req/res these handlers use are implemented.
 export async function runVercelHandler(handler, request) {
   const url = new URL(request.url);
+  const maxBytes = 512 * 1024;
+  if (Number(request.headers.get('content-length')) > maxBytes) return new Response(null, { status: 413 });
   let body;
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    const text = await request.text();
-    try { body = text ? JSON.parse(text) : undefined; } catch { body = text; }
+  if (request.body) {
+    const reader = request.body.getReader();
+    const decoder = new TextDecoder();
+    let text = '';
+    let bytes = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > maxBytes) {
+        await reader.cancel();
+        return new Response(null, { status: 413 });
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    text += decoder.decode();
+    try { body = JSON.parse(text); } catch { return new Response(null, { status: 400 }); }
   }
   const req = {
     method: request.method,
@@ -28,8 +44,7 @@ export async function runVercelHandler(handler, request) {
     };
     Promise.resolve()
       .then(() => handler(req, res))
-      .catch((e) => {
-        console.error(e);
+      .catch(() => {
         resolve(new Response('Internal Server Error', { status: 500 }));
       });
   });

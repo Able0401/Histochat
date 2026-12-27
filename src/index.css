@@ -1,21 +1,21 @@
 :root {
-  --paper: #faf8f4;
+  --paper: #ffffff;
   --surface: #ffffff;
   --ink: #1f1d1a;
   --ink-2: #57534b;
-  --ink-3: #8a857b;
-  --rule: #e7e2d8;
-  --rule-strong: #d6cfc2;
+  --ink-3: #625f59;
+  --rule: #dedfdf;
+  --rule-strong: #9b9e9f;
 
   --baseline: #3d4f63;
   --baseline-tint: #eef1f4;
   --experimental: #9c4221;
   --experimental-tint: #f8eee8;
 
-  --font-serif: 'Source Serif 4', Georgia, serif;
+  --font-serif: 'Source Serif 4', Georgia, 'AppleMyungjo', 'Batang', serif;
   --font-sans: 'Inter', -apple-system, 'Apple SD Gothic Neo', sans-serif;
 
-  --radius: 10px;
+  --radius: 6px;
 }
 
 * {
@@ -24,7 +24,9 @@
   padding: 0;
 }
 
-html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 
 body {
   font-family: var(--font-sans);
