@@ -2,7 +2,7 @@
 // Only the parts of req/res these handlers use are implemented.
 export async function runVercelHandler(handler, request) {
   const url = new URL(request.url);
-  const maxBytes = 512 * 1024;
+  const maxBytes = 192 * 1024;
   if (Number(request.headers.get('content-length')) > maxBytes) return new Response(null, { status: 413 });
   let body;
   if (request.body) {

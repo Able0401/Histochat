@@ -2,7 +2,7 @@
 
 HistoChat lets middle school students talk with LLM-based historical personas, such as Napoleon or Alexander the Great, as part of a history lesson. It has two versions that differ only in how the model is prompted: Baseline HistoChat answers the student's questions as they come, and Experimental HistoChat leads the conversation toward a learning objective.
 
-Demo: https://histochat.vercel.app
+Demo: https://histochat.hyunseungmoon.net
 
 ![Example conversations in Baseline (left) and Experimental (right) HistoChat](./public/Both_walkthrough.png)
 
@@ -17,7 +17,7 @@ The design of the two versions came from a formative study with three teachers a
 ## How it works
 
 - The React front end (Vite) shows the two versions side by side. The student enters a name and picks a historical figure, then chats with each version in its own panel.
-- The browser posts to `/api/chat`, a serverless function (`api/chat.js`) that builds the prompts on the server and calls the OpenAI Chat Completions API with `gpt-4o` (temperature 0.9). The OpenAI key never reaches the browser.
+- The browser posts to `/api/chat` (`worker/index.js`, which calls `api/chat.js`) that builds the prompts on the server and calls the OpenAI Chat Completions API with `gpt-4o` (temperature 0.9). The OpenAI key never reaches the browser.
 - Baseline (`api/_lib/gptBaseline.js`) keeps the figure's era-appropriate voice and answers what the student asks.
 - Experimental (`api/_lib/gptAdvanced.js`) adds a learning objective. On the first turn it offers three adversities the figure faced, with attention-grabbing titles. On later turns it relates the chosen story to the student's own interests and concerns, tells it step by step with dates, places and people, and asks questions to check understanding.
 - Both versions support English and Korean. Earlier turns are sent back with each request as conversation history.
@@ -33,13 +33,17 @@ npm install
 cp .env.example .env    # set OPENAI_API_KEY
 ```
 
-`npm run dev` starts only the Vite front end; it does not serve `/api/chat`. To run the front end and the serverless function together, use the Vercel CLI:
+`npm run dev` starts only the Vite front end; it does not serve `/api/chat`. To run the front end and the API together, build first and use Wrangler:
 
 ```bash
-npx vercel dev
+npm run build && npx wrangler dev
 ```
 
-`npm run build` writes the static site to `dist/`. The live demo is deployed on Vercel, with `OPENAI_API_KEY` set as an environment variable of the project. `firebase.json` only redirects the old Firebase URL (histochat-bbf8e.web.app) to the Vercel deployment.
+`npm run build` writes the static site to `dist/`. The live demo is a Cloudflare Worker deployed on every push to `main`, with `OPENAI_API_KEY` set as a Worker secret. `firebase.json` only redirects the old Firebase URL (histochat-bbf8e.web.app).
+
+## Cost ceiling
+
+The demo accepts 60 requests per minute from one address and 1,000 per UTC day in total (`CHATS_PER_DAY` in `worker/index.js`). Opening a conversation takes two requests. A counter that cannot be read refuses the request. Each request carries at most 40,000 characters of history, and each reply is capped at 1,500 tokens.
 
 ## Repository layout
 
@@ -53,7 +57,6 @@ src/api/chat.js           browser client for /api/chat
 src/api/firebase*.js      Firestore setup from the study version; not imported by the current app
 src/data/                 paper PDF and figure
 public/                   static assets (teaser image, walkthrough figure, favicon)
-vercel.json               SPA rewrite that leaves /api/* to the function
 firebase.json             redirect from the old Firebase Hosting URL
 ```
 

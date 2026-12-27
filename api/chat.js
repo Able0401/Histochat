@@ -10,7 +10,8 @@ export default async function handler(req, res) {
       || !persona.trim() || !user_name.trim() || !prompt.trim()
       || prompt.length > 2000 || pastchatlog.length > 60
       || pastchatlog.some((turn) => !turn || typeof turn.message !== 'string' || typeof turn.user !== 'string'
-        || turn.user.length > 80 || turn.message.length > 16000)) {
+        || turn.user.length > 80 || turn.message.length > 16000)
+      || pastchatlog.reduce((sum, turn) => sum + turn.message.length, 0) > 40000) {
     return res.status(400).json({ error: 'bad request' });
   }
   const lang = language === 'ko' ? 'ko' : 'en';

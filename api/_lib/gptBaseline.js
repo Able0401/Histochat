@@ -64,6 +64,7 @@ export const CallGPTBaseline = async ({
         model: "gpt-4o",
         messages: messages,
         temperature: 0.9,
+        max_tokens: 1500,
       }),
     });
     if (!response.ok) throw new Error("Chat service unavailable");
@@ -93,6 +94,7 @@ export const CallGPTBaseline = async ({
         model: "gpt-4o",
         messages: messages,
         temperature: 0.9,
+        max_tokens: 1500,
       }),
     });
     if (!response.ok) throw new Error("Chat service unavailable");

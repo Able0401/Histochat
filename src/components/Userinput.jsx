@@ -10,7 +10,8 @@ const Userinput = ({ loading, onSubmit, tag, t }) => {
   };
 
   const handleKeyDown = (e) => {
-    if (e.nativeEvent.isComposing) return;
+    // Safari ends the composition before this Enter arrives and marks it only with keyCode 229.
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       send();

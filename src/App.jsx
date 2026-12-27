@@ -44,6 +44,7 @@ const texts = {
     figureLabel: "Historical figure",
     nameLabel: "Nickname (optional)",
     startChat: "Start conversation",
+    dataNote: "Your messages are sent to OpenAI to generate the replies. Do not enter personal information.",
     abstractHeading: "Abstract",
     abstract: [
       "History classes often struggle to build historical empathy: the curriculum is fixed and there is little room for personal engagement. We examine whether conversations with LLM-based historical personas can help. We built two versions of HistoChat that differ only in how they are prompted. Baseline HistoChat answers questions as they come. Experimental HistoChat takes the lead, offering choices and tying the figure's story to the student's own life.",
@@ -57,7 +58,13 @@ const texts = {
     caption: "Example conversations with Alexander the Great. Annotations (0)–(4) mark the prompting strategies that differ between the two versions.",
     back: "Back",
     chattingWith: "Talking with",
-    apiError: "The model could not be reached. Please try again later.",
+    retry: "Try again",
+    errors: {
+      failed: "The figure did not answer. Try again, or ask something else.",
+      limit: "Too many messages in a short time. Wait a minute, then try again.",
+      daily: "This demo has reached its limit for today. Please come back tomorrow.",
+      offline: "You are offline. Check your connection, then try again.",
+    },
   },
   ko: {
     title: "HistoChat: 중학생 역사교육을 위한 AI 역사 인물 페르소나",
@@ -85,6 +92,7 @@ const texts = {
     figureLabel: "역사 인물",
     nameLabel: "별칭 (선택)",
     startChat: "대화 시작",
+    dataNote: "입력한 글은 답을 만들기 위해 OpenAI로 전송됩니다. 개인정보는 쓰지 마세요.",
     abstractHeading: "초록",
     abstract: [
       "역사 수업은 정해진 교육과정 때문에 학생 개개인의 관심을 살리기 어렵고, 역사적 공감을 기르기도 쉽지 않습니다. 이 연구는 LLM 기반 역사 인물과의 대화가 여기에 도움이 되는지 살펴봅니다. 프롬프트만 다른 두 버전을 만들었습니다. 기본 버전은 학생이 묻는 대로 답하고, 실험 버전은 먼저 선택지를 제시하며 인물의 이야기를 학생의 삶과 연결합니다.",
@@ -98,7 +106,13 @@ const texts = {
     caption: "알렉산드로스 대왕과의 대화 예시. (0)–(4)는 두 버전의 프롬프트 전략 차이를 표시합니다.",
     back: "뒤로",
     chattingWith: "대화 상대",
-    apiError: "모델에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.",
+    retry: "다시 시도",
+    errors: {
+      failed: "답을 받지 못했습니다. 다시 시도하거나 다른 질문을 해 보세요.",
+      limit: "짧은 시간에 메시지를 많이 보냈습니다. 1분 뒤에 다시 시도해 주세요.",
+      daily: "오늘 쓸 수 있는 횟수를 모두 썼습니다. 내일 다시 찾아 주세요.",
+      offline: "인터넷 연결이 끊겼습니다. 연결을 확인하고 다시 시도해 주세요.",
+    },
   },
 };
 
@@ -126,12 +140,72 @@ function ExampleConversation({ t }) {
   );
 }
 
-function ChatPanel({ tag, title, desc, persona, userName, chatlog, loading, error, onSubmit, variant, t }) {
+const TIMEOUT_MS = 45000;
+
+/** The newest turns that fit the server's limits: 60 turns and 40,000 characters (api/chat.js). */
+function recentTurns(turns) {
+  let size = 0;
+  const start = turns.findLastIndex((turn, i) => {
+    size += turn.message.length;
+    return turns.length - i > 60 || size > 40000;
+  });
+  return turns.slice(start + 1);
+}
+
+/** One panel's conversation. Only its newest request may change it, so an answer that arrives after Back is dropped. */
+function useConversation(request, persona, userName) {
+  const [log, setLog] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(null);
+  const newest = useRef(null);
+
+  const ask = async (text, opening = false) => {
+    const controller = new AbortController();
+    newest.current = controller;
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    // A failed question stays on screen for "Try again" but is not part of the history the model gets.
+    const past = failed && !failed.opening ? log.slice(0, -1) : log;
+    setLog(opening ? past : [...past, { user: userName, message: text }]);
+    setFailed(null);
+    setLoading(true);
+    try {
+      const message = await request({
+        input_persona: persona,
+        prompt: text,
+        pastchatlog: recentTurns(past),
+        user_name: userName,
+        signal: controller.signal,
+      });
+      if (newest.current === controller) setLog((current) => [...current, { user: persona, message }]);
+    } catch (error) {
+      if (newest.current !== controller) return;
+      console.error(error);
+      const reason = !navigator.onLine ? 'offline' : ({ 429: 'limit', 503: 'daily' })[error.status] ?? 'failed';
+      setFailed({ text, opening, reason });
+    } finally {
+      clearTimeout(timer);
+      if (newest.current === controller) setLoading(false);
+    }
+  };
+
+  const reset = () => {
+    newest.current?.abort();
+    newest.current = null;
+    setLog([]);
+    setLoading(false);
+    setFailed(null);
+  };
+
+  return { log, loading, failed, ask, retry: () => ask(failed.text, failed.opening), reset };
+}
+
+function ChatPanel({ tag, title, desc, persona, userName, conversation, variant, t }) {
+  const { log, loading, failed, ask, retry } = conversation;
   const listRef = useRef(null);
   useEffect(() => {
     const el = listRef.current;
     if (el) el.scrollTop = Math.min(el.scrollHeight - el.clientHeight, el.lastElementChild?.offsetTop ?? 0);
-  }, [chatlog, loading, error]);
+  }, [log, loading, failed]);
 
   return (
     <section className={`chat-panel ${variant}`} aria-labelledby={`title-${tag}`}>
@@ -144,8 +218,7 @@ function ChatPanel({ tag, title, desc, persona, userName, chatlog, loading, erro
       </header>
 
       <div className="chat-messages" ref={listRef} role="log" aria-labelledby={`title-${tag}`} tabIndex={0}>
-        {chatlog.map((chat, index) => {
-          if (chat.message === "") return null;
+        {log.map((chat, index) => {
           const isUser = chat.user === userName;
           return (
             <div key={index} className={`message ${isUser ? "user" : "ai"}`}>
@@ -165,11 +238,16 @@ function ChatPanel({ tag, title, desc, persona, userName, chatlog, loading, erro
             </div>
           </div>
         )}
-        {error && <p className="chat-error" role="alert">{error}</p>}
+        {failed && (
+          <div className="chat-error" role="alert">
+            <p>{t.errors[failed.reason]}</p>
+            <button type="button" className="text-button" onClick={retry}>{t.retry}</button>
+          </div>
+        )}
       </div>
 
       <div className="chat-input-area">
-        <Userinput loading={loading} onSubmit={onSubmit} tag={tag} t={t} />
+        <Userinput loading={loading} onSubmit={ask} tag={tag} t={t} />
       </div>
     </section>
   );
@@ -190,13 +268,6 @@ function App() {
   const missingFigure = !persona.trim();
   const sameName = persona.trim() === user_name;
 
-  const [baselineChatlog, setBaselineChatlog] = useState([]);
-  const [baselineLoading, setBaselineLoading] = useState(false);
-  const [baselineError, setBaselineError] = useState("");
-
-  const [advancedChatlog, setAdvancedChatlog] = useState([]);
-  const [advancedLoading, setAdvancedLoading] = useState(false);
-  const [advancedError, setAdvancedError] = useState("");
   const [advancedLearningObjective, setAdvancedLearningObjective] = useState(objectiveFor("Napoleon", 'en'));
 
   const toggleLanguage = () => {
@@ -208,48 +279,10 @@ function App() {
     setAdvancedLearningObjective(objectiveFor(figure, next));
   };
 
-  const handleBaselineAPICall = async (userInput) => {
-    try {
-      setBaselineLoading(true);
-      setBaselineError("");
-      if (baselineChatlog.length > 0) setBaselineChatlog((log) => log.concat([{ user: user_name, message: userInput }]));
-      const message = await CallGPTBaseline({
-        input_persona: persona,
-        prompt: userInput,
-        pastchatlog: baselineChatlog,
-        user_name: user_name,
-        language: language,
-      });
-      setBaselineChatlog((log) => log.concat([{ user: persona, message }]));
-    } catch (error) {
-      console.error(error);
-      setBaselineError(t.apiError);
-    } finally {
-      setBaselineLoading(false);
-    }
-  };
-
-  const handleAdvancedAPICall = async (userInput) => {
-    try {
-      setAdvancedLoading(true);
-      setAdvancedError("");
-      if (advancedChatlog.length > 0) setAdvancedChatlog((log) => log.concat([{ user: user_name, message: userInput }]));
-      const message = await CallGPTAdvanced({
-        input_persona: persona,
-        prompt: userInput,
-        pastchatlog: advancedChatlog,
-        user_name: user_name,
-        input_learning_obejctive: advancedLearningObjective,
-        language: language,
-      });
-      setAdvancedChatlog((log) => log.concat([{ user: persona, message }]));
-    } catch (error) {
-      console.error(error);
-      setAdvancedError(t.apiError);
-    } finally {
-      setAdvancedLoading(false);
-    }
-  };
+  const baseline = useConversation((turn) => CallGPTBaseline({ ...turn, language }), persona, user_name);
+  const experimental = useConversation(
+    (turn) => CallGPTAdvanced({ ...turn, input_learning_obejctive: advancedLearningObjective, language }), persona, user_name,
+  );
 
   const handlePersonaInput = (value) => {
     setPersona(value);
@@ -266,24 +299,38 @@ function App() {
     }
     setShowErrors(false);
     setUserNameFlag(true);
-    window.scrollTo({ top: 0, behavior: "instant" });
-    handleBaselineAPICall("Hello");
-    handleAdvancedAPICall("Hello");
+    // The chat gets its own history entry, so the browser's back button returns to this form.
+    window.history.pushState(null, "");
+    baseline.ask("Hello", true);
+    experimental.ask("Hello", true);
   };
 
-  const handleBackToHome = () => {
+  const leaveChat = useRef(null);
+  leaveChat.current = () => {
     setUserNameFlag(false);
-    setBaselineChatlog([]);
-    setAdvancedChatlog([]);
-    setBaselineError("");
-    setAdvancedError("");
+    baseline.reset();
+    experimental.reset();
   };
+  useEffect(() => {
+    if (!user_name_flag) return undefined;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document.querySelector(".chat-messages")?.focus({ preventScroll: true });
+    const onPopState = () => leaveChat.current();
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+      requestAnimationFrame(() => {
+        document.getElementById("demo")?.scrollIntoView({ behavior: "instant" });
+        document.querySelector(".start-button")?.focus({ preventScroll: true });
+      });
+    };
+  }, [user_name_flag]);
 
   const topbar = (
     <nav className="topbar">
       <div className="topbar-inner">
         {user_name_flag ? (
-          <button onClick={handleBackToHome} className="text-button">← {t.back}</button>
+          <button onClick={() => window.history.back()} className="text-button">← {t.back}</button>
         ) : (
           <span className="wordmark">CSCW 2025</span>
         )}
@@ -311,15 +358,13 @@ function App() {
             tag="A" variant="baseline"
             title={t.baselineTitle} desc={t.baselineShort} t={t}
             persona={persona} userName={user_name}
-            chatlog={baselineChatlog} loading={baselineLoading} error={baselineError}
-            onSubmit={handleBaselineAPICall}
+            conversation={baseline}
           />
           <ChatPanel
             tag="B" variant="experimental"
             title={t.experimentalTitle} desc={t.experimentalShort} t={t}
             persona={persona} userName={user_name}
-            chatlog={advancedChatlog} loading={advancedLoading} error={advancedError}
-            onSubmit={handleAdvancedAPICall}
+            conversation={experimental}
           />
         </main>
       </div>
@@ -398,6 +443,7 @@ function App() {
               {showErrors && sameName && <p role="alert" id="nickname-error">{t.nicknameError}</p>}
             </div>
             <button type="submit" className="start-button">{t.startChat} <span aria-hidden="true">→</span></button>
+            <p className="data-note">{t.dataNote}</p>
           </form>
         </section>
 
