@@ -55,6 +55,7 @@ const texts = {
     baselineDesc: "Waits for the student. Answers each question directly, like a knowledgeable Q&A partner.",
     experimentalTitle: "Experimental",
     experimentalDesc: "Opens with three challenges the figure faced, asks the student to pick one, links it to their own situation, and tells the story step by step.",
+    modelNote: "The study used GPT-4o. This demo now runs on GPT-6 Luna.",
     caption: "Example conversations with Alexander the Great. Annotations (0)–(4) mark the prompting strategies that differ between the two versions.",
     back: "Back",
     chattingWith: "Talking with",
@@ -103,6 +104,7 @@ const texts = {
     baselineDesc: "학생이 질문하기를 기다렸다가 바로 답합니다.",
     experimentalTitle: "실험",
     experimentalDesc: "인물이 겪은 시련 세 가지를 먼저 제시해 고르게 하고, 학생의 상황과 연결해 이야기를 조금씩 풀어갑니다.",
+    modelNote: "연구에서는 GPT-4o를 썼고, 지금은 GPT-6 Luna로 답합니다.",
     caption: "알렉산드로스 대왕과의 대화 예시. (0)–(4)는 두 버전의 프롬프트 전략 차이를 표시합니다.",
     back: "뒤로",
     chattingWith: "대화 상대",
@@ -410,6 +412,7 @@ function App() {
                 <p>{t.experimentalDesc}</p>
               </div>
             </div>
+            <p className="data-note model-note">{t.modelNote}</p>
           </div>
           <form className="demo-form" onSubmit={handleStart} noValidate>
             <div>

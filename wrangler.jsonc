@@ -8,6 +8,8 @@
   // process.env.OPENAI_API_KEY in api/ comes from the Worker secret.
   "compatibility_flags": ["nodejs_compat"],
   "routes": [{ "pattern": "histochat.hyunseungmoon.net", "custom_domain": true }],
+  // Without this, `wrangler dev` answers as the public host and redirects every page there.
+  "dev": { "host": "localhost" },
   "workers_dev": false,
   "preview_urls": false,
   "ratelimits": [

@@ -202,6 +202,7 @@
 .text-input[aria-invalid=true] { border-color: var(--experimental); }
 .text-input::placeholder, .composer-input::placeholder { color: var(--ink-3); }
 .data-note { font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.model-note { margin: 22px 0 0 34px; text-wrap: balance; }
 .demo-form [role="alert"], .chat-error { font-size: 14px; color: var(--experimental); margin-top: 6px; }
 .chat-error .text-button { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .examples {

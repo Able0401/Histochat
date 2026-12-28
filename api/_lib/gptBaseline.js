@@ -61,10 +61,11 @@ export const CallGPTBaseline = async ({
         Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
       },
       body: JSON.stringify({
-        model: "gpt-4o",
+        model: "gpt-6-luna",
+        reasoning_effort: "none", // any other value makes the API reject temperature
         messages: messages,
         temperature: 0.9,
-        max_tokens: 1500,
+        max_completion_tokens: 1500,
       }),
     });
     if (!response.ok) throw new Error("Chat service unavailable");
@@ -91,10 +92,11 @@ export const CallGPTBaseline = async ({
         Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
       },
       body: JSON.stringify({
-        model: "gpt-4o",
+        model: "gpt-6-luna",
+        reasoning_effort: "none", // any other value makes the API reject temperature
         messages: messages,
         temperature: 0.9,
-        max_tokens: 1500,
+        max_completion_tokens: 1500,
       }),
     });
     if (!response.ok) throw new Error("Chat service unavailable");

@@ -17,7 +17,8 @@ The design of the two versions came from a formative study with three teachers a
 ## How it works
 
 - The React front end (Vite) shows the two versions side by side. The student enters a name and picks a historical figure, then chats with each version in its own panel.
-- The browser posts to `/api/chat` (`worker/index.js`, which calls `api/chat.js`) that builds the prompts on the server and calls the OpenAI Chat Completions API with `gpt-4o` (temperature 0.9). The OpenAI key never reaches the browser.
+- The browser posts to `/api/chat` (`worker/index.js`, which calls `api/chat.js`) that builds the prompts on the server and calls the OpenAI Chat Completions API with `gpt-6-luna` (temperature 0.9, no reasoning). The OpenAI key never reaches the browser.
+- The study used GPT-4o. OpenAI [shuts that model down on January 14, 2027](https://developers.openai.com/api/docs/deprecations), so the demo moved to `gpt-6-luna` in December 2026 with the same prompts.
 - Baseline (`api/_lib/gptBaseline.js`) keeps the figure's era-appropriate voice and answers what the student asks.
 - Experimental (`api/_lib/gptAdvanced.js`) adds a learning objective. On the first turn it offers three adversities the figure faced, with attention-grabbing titles. On later turns it relates the chosen story to the student's own interests and concerns, tells it step by step with dates, places and people, and asks questions to check understanding.
 - Both versions support English and Korean. Earlier turns are sent back with each request as conversation history.
